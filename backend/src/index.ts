@@ -12,6 +12,11 @@ const app = new Hono();
 
 app.use("*", cors());
 
+app.onError((err, c) => {
+  console.error(err);
+  return c.json({ error: err.message || "Internal server error" }, 500);
+});
+
 // Health check (unauthenticated)
 app.get("/api/health", (c) => c.json({ ok: true }));
 

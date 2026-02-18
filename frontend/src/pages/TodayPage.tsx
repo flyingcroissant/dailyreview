@@ -4,6 +4,7 @@ import { getDay, setDayClosed } from "../api/client.js";
 import NavBar from "../components/NavBar.js";
 import AddItemForm from "../components/AddItemForm.js";
 import ItemCard from "../components/ItemCard.js";
+import ErrorMessage from "../components/ErrorMessage.js";
 
 function todayDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -41,7 +42,7 @@ export default function TodayPage() {
   }
 
   if (loading) return <p style={{ padding: 32, color: "var(--text-muted)" }}>Loading…</p>;
-  if (error) return <p style={{ padding: 32, color: "var(--danger)" }}>{error}</p>;
+  if (error) return <><NavBar /><ErrorMessage message={error} /></>;
   if (!day) return null;
 
   const reviewedCount = day.items.filter((i) => i.reviewed).length;

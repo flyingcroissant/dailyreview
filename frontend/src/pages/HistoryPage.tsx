@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { listDays, getDay } from "../api/client.js";
 import type { DayFile } from "../types.js";
 import NavBar from "../components/NavBar.js";
+import ErrorMessage from "../components/ErrorMessage.js";
 
 interface DaySummary {
   date: string;
@@ -16,6 +17,7 @@ type Filter = "all" | "unreviewed" | "closed" | "open";
 export default function HistoryPage() {
   const [summaries, setSummaries] = useState<DaySummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
 
@@ -32,7 +34,7 @@ export default function HistoryPage() {
         }))
       );
     }
-    load().finally(() => setLoading(false));
+    load().catch((e) => setError(e.message)).finally(() => setLoading(false));
   }, []);
 
   const filtered = summaries.filter((s) => {
@@ -42,6 +44,8 @@ export default function HistoryPage() {
     if (filter === "open") return !s.closed;
     return true;
   });
+
+  if (error) return <><NavBar /><ErrorMessage message={error} /></>;
 
   return (
     <>
