@@ -7,10 +7,6 @@ const router = new Hono();
 
 router.use("*", requireAuth);
 
-function today(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 router.get("/:date", async (c) => {
   const { date } = c.req.param();
   const day = await getDay(date);
@@ -19,7 +15,7 @@ router.get("/:date", async (c) => {
 
 router.post("/", async (c) => {
   const body = await c.req.json<{
-    date?: string;
+    date: string;
     type: ItemType;
     url?: string;
     title: string;
@@ -27,7 +23,8 @@ router.post("/", async (c) => {
     recommender?: string;
   }>();
 
-  const date = body.date ?? today();
+  const { date } = body;
+  if (!date) return c.json({ error: "date is required" }, 400);
   const day = await getDay(date);
 
   const item: Item = {
