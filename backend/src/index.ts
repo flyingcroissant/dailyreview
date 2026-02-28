@@ -20,6 +20,11 @@ app.onError((err, c) => {
 // Health check (unauthenticated)
 app.get("/api/health", (c) => c.json({ ok: true }));
 
+// Disallow all crawlers
+app.get("/robots.txt", (c) =>
+  c.text("User-agent: *\nDisallow: /")
+);
+
 // API routes
 app.route("/api/auth", authRouter);
 app.route("/api/items", itemsRouter);
