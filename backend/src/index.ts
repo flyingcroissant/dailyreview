@@ -12,6 +12,16 @@ const app = new Hono();
 
 app.use("*", cors());
 
+app.use('/api/*', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'no-store');
+});
+
+app.use('/share', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'no-store');
+});
+
 app.onError((err, c) => {
   console.error(err);
   return c.json({ error: err.message || "Internal server error" }, 500);
